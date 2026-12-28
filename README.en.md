@@ -6,7 +6,7 @@ An independent Android TV launcher derived from [Aerial TV 2.38](https://github.
 
 ## On-device screenshots
 
-Captured on the Vidda C5 Pro Max (Android 14 / Q1024), not mockups. Home and Control Center images are original 1920 × 1080 screen captures. Settings screenshots are cropped to omit the private LAN configuration QR code.
+C5.7 screenshots (C5.8 further refines focus and Control Center), captured on the Vidda C5 Pro Max (Android 14 / Q1024), not mockups. Home and Control Center images are original 1920 × 1080 screen captures. Settings screenshots are cropped to omit the private LAN configuration QR code.
 
 | Idle home | Remote-control focus |
 | --- | --- |
@@ -19,15 +19,15 @@ Captured on the Vidda C5 Pro Max (Android 14 / Q1024), not mockups. Home and Con
 
 ## Highlights
 - Transparent, frosted or hidden app shelf; four focus modes including borderless glass; idle focus fades after 4.5 seconds.
-- Custom clock/date/weather, optional network throughput and RAM free/used/percentage.
-- Control Center with input, network, settings, live RAM and CPU gauges, and vendor-provided cleanup where available.
+- Custom clock/date/weather, optional network throughput and RAM free/used/percentage, hidden while scrolling down.
+- Control Center with input, network, settings, live RAM and CPU gauges, and vendor-provided cleanup where available. C5 keeps the vendor image menu and removes the unreliable volume slider.
 - LAN phone configuration, original vendor app artwork, independent application ID.
 - No root or firmware modifications required to try the app.
 
 ## Installation & testing
-Download the signed public `Aerial-TV-C5-2.38-c5.7-release.apk` from Releases. Verify SHA-256. Install using the TV's supported USB installer or authorized ADB:
+Download the signed public `Aerial-TV-C5-2.38-c5.8-release.apk` from Releases. Verify SHA-256. Install using the TV's supported USB installer or authorized ADB:
 ```sh
-adb install -r Aerial-TV-C5-2.38-c5.7-release.apk
+adb install -r Aerial-TV-C5-2.38-c5.8-release.apk
 ```
 Open Aerial from the stock app list. Keep the original launcher installed. The guard variant does not register a HOME intent; optional guard/accessibility setup is not required for initial evaluation. To remove it, turn off any guard services you enabled and uninstall package `app.orchard.tv.c5custom` using app settings. See [installation guide](docs/INSTALL.md).
 

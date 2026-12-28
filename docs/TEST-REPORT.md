@@ -1,8 +1,10 @@
-# Aerial TV 2.38-c5.7 验收
+# Aerial TV 2.38-c5.8 验收
 
-- 控制中心第二排：内存占用、CPU 占用、一键清理，与上排等宽对齐；状态项为圆环百分比，清理为闪电图标。
-- 每 1.5 秒仅在控制中心开启时采集；内存基于 ActivityManager.MemoryInfo，CPU 基于 /proc/stat 两次真实采样差值。无法读取时显示 —，不制造假数据。
-- C5 实机显示：RAM 70%→71%→72%，CPU 19%→8%→31%→34%；遥控上下切换至清理按钮及返回上排原焦点均通过。
-- 清理入口实机打开原厂 AccelerateActivity，约 20 秒后自动回到 Aerial；没有发现可安全调用且与原厂一键清理等效的静默入口，保留原厂界面，不模拟低内存广播、不强制结束任意应用。
-- 448 项自动化测试通过（0 failures / 0 errors）；R8、lintVital、release 构建成功；同签名升级安装成功，versionCode 208、versionName 2.38-c5.7-guard，正式签名包已验证 v1/v2/v3。
-- 未修改投影机系统文件、系统应用权限或默认桌面设置。验证截图为系统层截图，不作为物理投影画面证据；仅供本机私有验收。
+- C5 Pro Max Android 14 / Q1024：standard 版 2.38-c5.8（versionCode 209）同签名覆盖安装通过。
+- 首页：下滑网速/RAM 隐藏；截图核对焦点缩放与图标清晰度，未改变原厂显示参数。
+- 控制中心：CPU/RAM 可显示；C5 不显示未能可靠控制原厂音量的滑块。遥控器原厂音量键保留。
+- 亮度：验证原厂图像菜单可打开，未发现可靠的独立亮度入口。
+- 仅隐藏 C5 诊断及符合条件的会员中心桌面图标，保留系统应用和原厂恢复通道。
+- YouTube TV：原始横向图标在手机设置选择后，实机桌面截图验证；这是用户设置，不是 APK 内置专用图标。
+- 原厂系统组件保留；无 Root，无系统 APK 修改。公开 guard 版与实机 standard 版的 HOME 注册方式不同，不能以 standard 实测替代 guard 独立安装验收。
+- Public guard build: 448 unit tests, 0 failures, 0 errors; R8 and lintVital passed. Signature matches the C5.7 public release; SHA-256: `b6a8911c15cf967487a69c73456e6afa596468839bd6a9cfc65663200e5f9d01`.

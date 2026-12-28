@@ -318,6 +318,19 @@ object AppCatalog {
         }
         if (skyworthHomes) found.remove("com.example.android.home")
         found.remove(context.packageName)
+        // C5 factory launcher does not expose the vendor diagnostic tile. The membership
+        // portal is only useful with the factory content desktop enabled. Filter these
+        // launch entries, not the packages: their services and recovery stay intact.
+        if (android.os.Build.BOARD == "LASER_MICRO_L7S_3G" && android.os.Build.MODEL == "VIDAA_TV") {
+            found.remove("com.hisense.systeminfo")
+            val stockDisabled = runCatching {
+                val state = pm.getApplicationEnabledSetting("com.jamdeo.tv.vod")
+                state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+                    state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                    state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
+            }.getOrDefault(false)
+            if (stockDisabled) found.remove("com.hisense.hitv.hicloud.account")
+        }
 
         val byCategory = HashMap<String, SystemTile>()
         for ((category, tile) in SYSTEM_CATEGORIES) {

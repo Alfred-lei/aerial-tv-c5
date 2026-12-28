@@ -36,6 +36,9 @@ import app.orchard.tv.system.SourceKind
 import app.orchard.tv.system.SystemProbe
 import app.orchard.tv.system.TvSource
 import app.orchard.tv.system.VolumeStatus
+import app.orchard.tv.system.CpuTicks
+import app.orchard.tv.system.systemMemoryPercent
+import kotlinx.coroutines.flow.collectLatest
 import app.orchard.tv.ui.home.PinMode
 import app.orchard.tv.ui.home.ScreensaverSkips
 import app.orchard.tv.ui.home.TileFaces
@@ -155,6 +158,8 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Home is the resumed activity: the aerial wallpaper only moves while it is. */
     var resumed by mutableStateOf(false)
+    var controlCpuPercent by mutableStateOf<Int?>(null); private set
+    var controlMemoryPercent by mutableStateOf<Int?>(null); private set
 
     /**
      * Paused only by Home's bounce on Xiaomi (HomeGuardService.backOnPause), and being brought
@@ -205,6 +210,22 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         AppCatalog.pinSource = ::pinSourceById
         AppCatalog.layout = layoutOps
         reload()
+        // Prime the two CPU counter samples while Home is visible, not after opening the panel.
+        // No polling when another app, standby, or the screensaver takes over.
+        viewModelScope.launch {
+            snapshotFlow { resumed && !screenOff && !screensaverVisible }.collectLatest { visible ->
+                if (!visible) return@collectLatest
+                var previous = withContext(Dispatchers.IO) { CpuTicks.read() }
+                delay(250)
+                while (true) {
+                    val (ram, cpu) = withContext(Dispatchers.IO) { systemMemoryPercent(context) to CpuTicks.read() }
+                    controlMemoryPercent = ram
+                    controlCpuPercent = cpu?.percentSince(previous)
+                    previous = cpu
+                    delay(1500)
+                }
+            }
+        }
         // The light engine is written off the main thread: a held key repeats every few tens of ms,
         // and doing the HAL call on the key's own thread left the row lagging behind the picture.
         viewModelScope.launch(Dispatchers.Default) {

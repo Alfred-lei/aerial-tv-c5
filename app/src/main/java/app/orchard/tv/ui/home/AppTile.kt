@@ -442,11 +442,6 @@ fun AppTile(
                 val shape = BitmapShader(smoothMask(w, h, Corner.toPx()), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
                     .apply { setLocalMatrix(Matrix().apply { setScale(size.width / w, size.height / h) }) }
                 val rim = tileRim(w, h, Corner.toPx(), 0.5.dp.toPx())
-                val glassShine = androidx.compose.ui.graphics.Brush.linearGradient(
-                    0f to Color.White.copy(alpha = 0.48f), 0.32f to Color.White.copy(alpha = 0.19f),
-                    0.55f to Color.Transparent, 1f to Color.White.copy(alpha = 0.24f),
-                    start = Offset.Zero, end = Offset(size.width, size.height)
-                )
                 val glassRim = androidx.compose.ui.graphics.Brush.linearGradient(
                     listOf(Color.White.copy(alpha = 0.96f), Color.White.copy(alpha = 0.36f), Color.White.copy(alpha = 0.85f)),
                     start = Offset.Zero, end = Offset(size.width, size.height)
@@ -488,14 +483,14 @@ fun AppTile(
                             )
                         }
                     }
-                    if (lift > 0.01f && !lite) {
+                    if (lift > 0.01f && !lite && AerialSettings.focusStyle != FocusStyle.Glass && AerialSettings.focusStyle != FocusStyle.GlassBorder) {
                         // Light from above: a soft sheen across the top, brighter where the tile leans toward it.
                         val lean = leanY.value
                         val brush = cachedGlint.takeIf { lift == lastGlintLift && lean == lastGlintLean } ?: run {
                             val glintX = size.width * (0.3f + lean / 7f * 0.25f)
                             val glint = RadialGradient(
                                 glintX, -size.height * 0.25f, size.width * 0.75f,
-                                Color.White.copy(alpha = 0.28f * lift).toArgb(), Color.Transparent.toArgb(), Shader.TileMode.CLAMP,
+                                Color.White.copy(alpha = 0.045f * lift).toArgb(), Color.Transparent.toArgb(), Shader.TileMode.CLAMP,
                             )
                             ShaderBrush(ComposeShader(glint, shape, PorterDuff.Mode.DST_IN)).also {
                                 lastGlintLift = lift
@@ -507,8 +502,7 @@ fun AppTile(
                     }
                     // A focused tile's rim catches a little more light.
                     if (lift > 0.01f && !sharedGlassFocus && (AerialSettings.focusStyle == FocusStyle.Glass || AerialSettings.focusStyle == FocusStyle.GlassBorder)) {
-                        // Glass without an outline or offscreen blur. One cached gradient on the selected tile.
-                        drawRoundRect(glassShine, cornerRadius = androidx.compose.ui.geometry.CornerRadius(Corner.toPx()), alpha = lift)
+                        // Keep the lens clear: highlight the rim, not the artwork.
                         val stroke = 1.1.dp.toPx()
                         drawRoundRect(glassRim, topLeft = Offset(stroke, stroke),
                             size = androidx.compose.ui.geometry.Size(size.width - 2*stroke, size.height - 2*stroke),

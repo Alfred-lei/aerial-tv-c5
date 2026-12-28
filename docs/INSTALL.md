@@ -4,9 +4,9 @@
 首发仅在 Vidda C5 Pro Max（VL7S-PRO，Android 14 / Q1024）完成同源码实机验证，其他机型需自行判断。公开签名 APK 已验证签名；未进行独立 C5 全新安装验收。
 
 ## 下载与校验
-从 [GitHub Releases](https://github.com/Alfred-lei/aerial-tv-c5/releases/latest) 下载 `Aerial-TV-C5-2.38-c5.7-release.apk` 及 `SHA256SUMS.txt`，不要下载非本仓库的同名包。Windows PowerShell：
+从 [GitHub Releases](https://github.com/Alfred-lei/aerial-tv-c5/releases/latest) 下载 `Aerial-TV-C5-2.38-c5.8-release.apk` 及 `SHA256SUMS.txt`，不要下载非本仓库的同名包。Windows PowerShell：
 ```powershell
-Get-FileHash .\Aerial-TV-C5-2.38-c5.7-release.apk -Algorithm SHA256
+Get-FileHash .\Aerial-TV-C5-2.38-c5.8-release.apk -Algorithm SHA256
 ```
 与 SHA256SUMS.txt 中的值一致才安装。
 
@@ -21,7 +21,7 @@ Get-FileHash .\Aerial-TV-C5-2.38-c5.7-release.apk -Algorithm SHA256
 adb pair <投影机IP>:<配对端口>
 adb connect <投影机IP>:<调试端口>
 adb devices
-adb install -r Aerial-TV-C5-2.38-c5.7-release.apk
+adb install -r Aerial-TV-C5-2.38-c5.8-release.apk
 ```
 传统端口通常为 5555（以实际固件提示为准），不需要 pair 时跳过它。确认设备列表仅指向目标投影机；多台设备请使用 `adb -s <设备序列号> install -r ...`。
 4. 应用列表中打开 Aerial，切换壁纸、焦点样式、控制中心，确认遥控器与信号源等操作正常。
@@ -38,6 +38,8 @@ adb install -r Aerial-TV-C5-2.38-c5.7-release.apk
 后续仅使用本仓库相同公开签名的 APK 覆盖安装。上游原版包名独立；若已安装相同自定义包名的私有调试版本，签名不匹配会导致安装失败。先备份可导出的设置，再自行决定是否卸载清除旧数据重新安装，不建议直接覆盖或强制绕过签名检查。
 
 ## 常见问题
+- 应用图标与电视官方横幅不一致：在手机设置中的应用图标选择原始图标。例如 YouTube TV 可恢复官方横向字标，无需重新安装。
+- C5 控制中心不提供软件音量滑块：使用原厂遥控器音量键；亮度使用原厂图像菜单。
 - CPU 显示「—」：该固件可能限制读取系统 CPU 数据，非故障，无需 Root。
 - 没有清理入口：当前设备未检测到支持的原厂清理 Activity，属预期。
 - 清理后显示原厂动画：设计如此，无安全可靠的无界面等效接口。

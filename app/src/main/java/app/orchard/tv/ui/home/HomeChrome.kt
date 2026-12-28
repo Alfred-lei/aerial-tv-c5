@@ -353,7 +353,7 @@ private fun Pictures(
 ) {
     // The grid's glass goes as the film carries on into the screensaver, as the apps do: the
     // screensaver over it is see-through, and the film showed frosted under it.
-    fun gridGlass(): Float = (((scroll() / collapse).coerceIn(0f, 1f) - 0.3f) / 0.4f).coerceIn(0f, 1f) * (1f - toSaver())
+    fun gridGlass(): Float = smooth((scroll() / collapse.coerceAtLeast(1f)).coerceIn(0f, 1f)) * (1f - toSaver())
     fun moving(): Boolean = filmGlass != null && cover() > 0.01f && filmStopped() < 0.99f
     var held by remember { mutableStateOf(frosted to wallpaper) }
     LaunchedEffect(frosted, wallpaper) {
@@ -378,7 +378,7 @@ private fun Pictures(
         Canvas(Modifier.fillMaxSize()) {
             val film = cover()
             // On the top row, the film alone through the window: nothing of Compose's full-screen.
-            if (film > 0.99f && scroll() < collapse * 0.3f) return@Canvas
+            if (film > 0.99f && gridGlass() <= 0.01f) return@Canvas
             // Once the carried photo screensaver fully covers the screen, skip drawing the occluded backdrop.
             if (saverReveal() >= 0.99f) return@Canvas
             if (bmp == null) {

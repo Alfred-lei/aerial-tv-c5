@@ -48,8 +48,8 @@ internal fun TravelingGlassFocus(
         val top = Offset(inset, inset)
         val body = Size(size.width - 2 * inset, size.height - 2 * inset)
         val corner = CornerRadius(12.dp.toPx() * zoom)
-        val shine = Brush.linearGradient(0f to Color.White.copy(alpha = 0.42f), 0.32f to Color.White.copy(alpha = 0.16f), 0.55f to Color.Transparent, 1f to Color.White.copy(alpha = 0.20f), start = Offset.Zero, end = Offset(size.width, size.height))
-        drawRoundRect(shine, top, body, corner)
+
+        // Clear lens: only the travelling rim is painted; card colors remain untouched.
         val rim = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.84f)), start = Offset.Zero, end = Offset(size.width, size.height))
         val stroke = 1.1.dp.toPx()
         drawRoundRect(rim, top + Offset(stroke, stroke), Size(body.width - 2*stroke, body.height - 2*stroke), CornerRadius(corner.x-stroke), style = Stroke(stroke))

@@ -105,8 +105,6 @@ import app.orchard.tv.system.Sounds
 import app.orchard.tv.system.OutputDevice
 import app.orchard.tv.system.SystemProbe
 import app.orchard.tv.system.VidaaMemoryCleaner
-import app.orchard.tv.system.CpuTicks
-import app.orchard.tv.system.systemMemoryPercent
 import androidx.compose.ui.graphics.drawscope.Stroke
 import app.orchard.tv.ui.components.Pressable
 import app.orchard.tv.ui.components.consumeTaps
@@ -297,19 +295,8 @@ private fun MainPage(
     val memoryCleaner = remember(takeFocus) { VidaaMemoryCleaner.intent(context) }
     val cleanerFocus = remember { FocusRequester() }
     var lastTop by remember { mutableStateOf(first) }
-    var memoryPercent by remember { mutableStateOf<Int?>(null) }
-    var cpuPercent by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(poll) {
-        if (!poll) return@LaunchedEffect
-        var previous: CpuTicks? = null
-        while (true) {
-            val (ram, cpu) = withContext(Dispatchers.IO) { systemMemoryPercent(context) to CpuTicks.read() }
-            memoryPercent = ram
-            cpuPercent = cpu?.percentSince(previous)
-            previous = cpu
-            delay(1500)
-        }
-    }
+    val memoryPercent = vm.controlMemoryPercent
+    val cpuPercent = vm.controlCpuPercent
     // Firmwares that list their inputs late (see HomeViewModel.refreshSources): look again while
     // the page is open and still empty. One provider or TvInputManager query every 3 s.
     LaunchedEffect(Unit) {

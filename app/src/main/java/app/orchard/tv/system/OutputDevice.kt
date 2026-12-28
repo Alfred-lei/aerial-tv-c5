@@ -34,7 +34,8 @@ object OutputDevice {
     }.getOrDefault(false)
 
     /** Control Center shows a volume row: not where the volume is fixed. */
-    fun showsVolume(context: Context): Boolean = !volumeFixed(context)
+    fun showsVolume(context: Context): Boolean =
+        !(Build.BOARD == "LASER_MICRO_L7S_3G" && Build.MODEL == "VIDAA_TV") && !volumeFixed(context)
 
     /** Control Center shows a brightness row (a slider or the way to the picture settings): not on a box. */
     fun showsBrightness(): Boolean = !isPlaybackDevice()

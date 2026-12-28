@@ -937,7 +937,7 @@ fun HomeScreen(
         homeShot?.let { shot -> Canvas(Modifier.fillMaxSize()) { drawImage(shot) } }
         PanelBackdrop(Wallpapers.frosted.takeIf { Wallpapers.backdrop != null }, { backdropFrost }, { backdropVeil })
 
-        // The rightmost telemetry remains anchored while the small control icon fades independently.
+        // Telemetry fades before the scrolling apps can overlap it; the control icon remains reachable.
         Row(
             Modifier
                 .align(Alignment.TopEnd)
@@ -999,7 +999,13 @@ fun HomeScreen(
                     vm.overlay = Overlay.ControlCenter()
                 },
             )
-            HomeTelemetry(visible = overlay == Overlay.None && !vm.screensaverVisible, modifier = Modifier.padding(start = 6.dp))
+            HomeTelemetry(
+                visible = overlay == Overlay.None && !vm.screensaverVisible,
+                modifier = Modifier.padding(start = 6.dp).graphicsLayer {
+                    alpha = 1f - (scroll.value / collapsePx.coerceAtLeast(1f) * 3f).coerceIn(0f, 1f)
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                },
+            )
         }
 
         // Once per process, while Home is idle: Control Center, then Personalize, drawn for a few
