@@ -32,4 +32,3 @@ releases/
 *.env
 !*.env.example
 signing.properties
-"
