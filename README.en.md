@@ -4,6 +4,19 @@ An independent Android TV launcher derived from [Aerial TV 2.38](https://github.
 
 [简体中文](README.md) · [Releases](https://github.com/Alfred-lei/aerial-tv-c5/releases/latest)
 
+## On-device screenshots
+
+Captured on the Vidda C5 Pro Max (Android 14 / Q1024), not mockups. Home and Control Center images are original 1920 × 1080 screen captures. Settings screenshots are cropped to omit the private LAN configuration QR code.
+
+| Idle home | Remote-control focus |
+| --- | --- |
+| ![Idle home](docs/screenshots/home-idle.png) | ![Remote-control focus](docs/screenshots/home-focus.png) |
+| **Control Center · live metrics** | **Personalization · clock and date** |
+| ![Control Center](docs/screenshots/control-center.png) | ![Clock settings](docs/screenshots/clock-settings.png) |
+
+[View layout settings](docs/screenshots/layout-settings.png)
+
+
 ## Highlights
 - Transparent, frosted or hidden app shelf; four focus modes including borderless glass; idle focus fades after 4.5 seconds.
 - Custom clock/date/weather, optional network throughput and RAM free/used/percentage.

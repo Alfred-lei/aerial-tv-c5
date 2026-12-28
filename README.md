@@ -16,6 +16,19 @@
 
 > 非官方社区衍生项目，基于 [pengchujin/aerial-tv](https://github.com/pengchujin/aerial-tv) 2.38，保留上游 MIT 许可与原作者署名。不是 Vidda、海信、Apple 或 Aerial 原作者的官方产品。
 
+## 实机界面
+
+以下截图来自 Vidda C5 Pro Max（Android 14 / Q1024），非设计效果图。首页与控制中心为原始 1920 × 1080 截图；个性化设置仅裁切掉含局域网配置二维码的右侧区域。
+
+| 首页 · 待机 | 首页 · 遥控器焦点 |
+| --- | --- |
+| ![待机首页](docs/screenshots/home-idle.png) | ![遥控器焦点](docs/screenshots/home-focus.png) |
+| **控制中心 · 实时资源监测** | **个性化 · 时钟与日期** |
+| ![控制中心](docs/screenshots/control-center.png) | ![时钟设置](docs/screenshots/clock-settings.png) |
+
+[查看布局设置实机截图](docs/screenshots/layout-settings.png)
+
+
 ## 设计理念
 
 在保留 Aerial 原有简洁桌面、遥控操作、壁纸及应用管理能力的基础上，为投影机提供克制的玻璃化视觉与实用设备状态。无需 Root 即可安装体验，不以删除系统应用或修改固件换取所谓性能提升。
