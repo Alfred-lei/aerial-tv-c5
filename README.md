@@ -2,13 +2,13 @@
 
 <img src="docs/brand/icon.png" width="92" alt="Aerial TV 图标">
 
-# Aerial TV · C5 社区版
+# Aerial TV · Vidda C5 Pro Max 社区版
 
-**专为 Vidda C5 系列用户打造的轻量、干净、可定制 Android TV 桌面。**
+**专为 Vidda C5 Pro Max 实机适配、面向 C5 系列用户打造的轻量、干净、可定制 Android TV 桌面。**
 
 [![Release](https://img.shields.io/github/v/release/Alfred-lei/aerial-tv-c5?style=flat-square)](https://github.com/Alfred-lei/aerial-tv-c5/releases/latest)
 [![MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
-[![Test](https://img.shields.io/badge/unit%20tests-448%20passed-2ea44f?style=flat-square)](docs/TEST-REPORT.md)
+[![Test](https://img.shields.io/badge/unit%20tests-908%20checks%20passed-2ea44f?style=flat-square)](docs/TEST-REPORT.md)
 
 **[下载 APK](https://github.com/Alfred-lei/aerial-tv-c5/releases/latest)** · [安装与恢复](docs/INSTALL.md) · [更新记录](CHANGELOG-C5.md) · [English](README.en.md)
 
@@ -18,7 +18,7 @@
 
 ## 实机界面
 
-以下为 C5.7 的实机界面示意（C5.8 继续优化焦点与控制中心），截图来自 Vidda C5 Pro Max（Android 14 / Q1024），非设计效果图。首页与控制中心为原始 1920 × 1080 截图；个性化设置仅裁切掉含局域网配置二维码的右侧区域。
+以下为历史实机界面示意（C5.7；C5.11 已重构控制中心，界面有变化），截图来自 Vidda C5 Pro Max（Android 14 / Q1024），非设计效果图。首页与控制中心为原始 1920 × 1080 截图；个性化设置仅裁切掉含局域网配置二维码的右侧区域。
 
 | 首页 · 待机 | 首页 · 遥控器焦点 |
 | --- | --- |
@@ -38,9 +38,9 @@
 | 首页 | 透明、磨砂、关闭三档底板；四种焦点样式（含无边框玻璃）；共享滑动焦点，静置 4.5 秒收起视觉效果 |
 | 图标 | 优先使用厂商原始横版图标，保留原始色彩；自定义图标优先 |
 | 状态区域 | 自定义时钟大小、日期、农历、天气、实时网速及 RAM 剩余/已用/占用率，下滑自动隐藏，避免遮挡应用 |
-| 控制中心 | 信号源、网络、设置；第二排实时内存、CPU 占用及一键清理；C5 保留原厂图像菜单，移除无法可靠同步的音量滑块 |
+| 控制中心 | 模块化玻璃卡片；信号源、网络、图像模式、声音模式、亮度设置入口、实时内存与 CPU、一键清理；右上角进入桌面设置，不再重复个性化按钮 |
 | 手机设置 | 局域网二维码配对入口；端口 8791–8795 回退 |
-| 安装 | 独立包名，可与原厂桌面共存；首次安装不自动接管 Home |
+| 安装 | 独立包名，可与原厂桌面共存；标准版可由系统选择 HOME，守护版不注册 HOME；首次体验保留原厂桌面 |
 
 ## 兼容性与验证
 
@@ -48,7 +48,7 @@
 | --- | --- |
 | Vidda C5 Pro Max（VL7S-PRO，Android 14，JUOS 2.09 / Q1024） | 已实机验证桌面、焦点、控制中心及原厂清理入口 |
 | 其他 C5 机型、其他电视及固件 | 尚未实机验证；欢迎反馈实际型号、系统版本和复现步骤 |
-| 自动化 | 448 项单元测试通过；Release 构建、R8 与 lintVital 通过 |
+| 自动化 | 标准与守护两套共 908 次单元测试通过（每套 454 项）；Release 构建、R8 与 lintVital 通过 |
 
 实机使用同源代码的本机升级签名包完成测试；公开发行包已独立签名并验证，尚未在独立 C5 全新安装环境完成同等测试。详见 [验收报告](docs/TEST-REPORT.md)。
 
@@ -56,9 +56,9 @@
 
 ## 安装
 
-1. 在 [Releases](https://github.com/Alfred-lei/aerial-tv-c5/releases/latest) 下载 **Aerial-TV-C5-2.38-c5.8-release.apk**，核对 SHA-256。
+1. 在 [Releases](https://github.com/Alfred-lei/aerial-tv-c5/releases/latest) 下载 **Aerial-TV-C5-2.38-c5.11-standard.apk**，核对 SHA-256。之前安装 guard 版的用户下载 **Aerial-TV-C5-2.38-c5.11-guard.apk**，保持原安装方式。
 2. 通过投影机支持的 USB 应用安装方式，或通过 ADB 无线安装。
-3. 在原厂应用列表打开 Aerial，先体验，再决定是否配置桌面守护。
+3. 在原厂应用列表打开 Aerial，先体验；如固件不允许标准 HOME 包，再选择 guard 兼容版。
 4. 保留原厂桌面；不要执行删除/冻结系统应用、root 或更改工程菜单项目等操作。
 
 完整步骤及卸载恢复见 [安装指南](docs/INSTALL.md)。旧本机调试/升级签名包、上游原版与公开签名包的升级关系不同，遇到签名冲突时不要直接卸载以免丢失设置。

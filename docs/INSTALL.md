@@ -4,9 +4,9 @@
 首发仅在 Vidda C5 Pro Max（VL7S-PRO，Android 14 / Q1024）完成同源码实机验证，其他机型需自行判断。公开签名 APK 已验证签名；未进行独立 C5 全新安装验收。
 
 ## 下载与校验
-从 [GitHub Releases](https://github.com/Alfred-lei/aerial-tv-c5/releases/latest) 下载 `Aerial-TV-C5-2.38-c5.8-release.apk` 及 `SHA256SUMS.txt`，不要下载非本仓库的同名包。Windows PowerShell：
+从 [GitHub Releases](https://github.com/Alfred-lei/aerial-tv-c5/releases/latest) 下载 `Aerial-TV-C5-2.38-c5.11-standard.apk` （standard）或 `Aerial-TV-C5-2.38-c5.11-guard.apk`（guard）及 `SHA256SUMS.txt`，不要下载非本仓库的同名包。Windows PowerShell：
 ```powershell
-Get-FileHash .\Aerial-TV-C5-2.38-c5.8-release.apk -Algorithm SHA256
+Get-FileHash .\Aerial-TV-C5-2.38-c5.11-standard.apk -Algorithm SHA256
 ```
 与 SHA256SUMS.txt 中的值一致才安装。
 
@@ -21,16 +21,16 @@ Get-FileHash .\Aerial-TV-C5-2.38-c5.8-release.apk -Algorithm SHA256
 adb pair <投影机IP>:<配对端口>
 adb connect <投影机IP>:<调试端口>
 adb devices
-adb install -r Aerial-TV-C5-2.38-c5.8-release.apk
+adb install -r Aerial-TV-C5-2.38-c5.11-standard.apk
 ```
 传统端口通常为 5555（以实际固件提示为准），不需要 pair 时跳过它。确认设备列表仅指向目标投影机；多台设备请使用 `adb -s <设备序列号> install -r ...`。
 4. 应用列表中打开 Aerial，切换壁纸、焦点样式、控制中心，确认遥控器与信号源等操作正常。
 5. 完成后关闭无线/USB 调试或撤销不需要的 ADB 授权，不要把调试端口开放至互联网。
 
 ## 使用与退出
-- 遥控器第一排向上进入控制中心：信号源、网络、设置、RAM/CPU、清理。
+- 遥控器第一排向上进入模块化控制中心：信号源、网络、RAM/CPU、清理、图像/声音模式、亮度设置；右上角进入 Aerial 设置。
 - 设置中可调整状态显示及焦点样式；手机设置仅在信任的局域网使用。
-- 本公开包为 guard 版，不注册默认 HOME。初次体验无需启用守护、辅助功能、通知访问或授予 ADB 特权。需要守护时，请自行阅读提示并谨慎启用；不同固件表现可能不同。
+- 本次提供 standard（正常 HOME）与 guard（不注册 HOME）两个包，签名相同，二选一。C5 Pro Max 实测为 standard；原已安装 guard 的用户应优先同档升级。其他机型未经实测。初次体验无需启用守护、辅助功能、通知访问或授予 ADB 特权。需要守护时，请自行阅读提示并谨慎启用；不同固件表现可能不同。
 - 原厂清理可能结束后台应用或使其重新加载；播放或下载时不建议清理。
 - 如需恢复，先关闭任何已启用的桌面守护与相关辅助功能/通知访问；返回原厂桌面，通过系统应用管理卸载 Aerial。也可在已授权 ADB 下使用 `adb uninstall app.orchard.tv.c5custom`（删除本应用数据和设置）。**原厂桌面无需卸载或冻结。**
 

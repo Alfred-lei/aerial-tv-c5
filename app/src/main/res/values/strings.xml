@@ -73,6 +73,9 @@
     <string name="launch_failed">Couldn\'t open %1$s</string>
     <string name="unavailable">Not available on this TV</string>
     <string name="cc_brightness">Brightness</string>
+    <string name="cc_picture_mode">Picture mode</string>
+    <string name="cc_sound_mode">Sound mode</string>
+    <string name="cc_brightness_settings_short">Picture settings</string>
     <string name="cc_brightness_in_settings">Picture Settings</string>
     <string name="cc_memory_usage">Memory</string>
     <string name="cc_cpu_usage">CPU</string>

@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -105,7 +104,7 @@ import app.orchard.tv.system.Sounds
 import app.orchard.tv.system.OutputDevice
 import app.orchard.tv.system.SystemProbe
 import app.orchard.tv.system.VidaaMemoryCleaner
-import androidx.compose.ui.graphics.drawscope.Stroke
+import app.orchard.tv.system.VidaaC5Panels
 import app.orchard.tv.ui.components.Pressable
 import app.orchard.tv.ui.components.consumeTaps
 import app.orchard.tv.ui.components.dismissOnTap
@@ -176,7 +175,7 @@ fun ControlCenter(
         // against about 26 ms on the second opening (Xiaomi MiTV-MFTR0, release build). Drawn once
         // at 1% while Home is idle, without focus, the first opening is like the second.
         if (warm && !visible) {
-            Column(Modifier.graphicsLayer { alpha = 0.01f }.width(300.dp).liquidGlass(24.dp).padding(16.dp)) {
+            Column(Modifier.graphicsLayer { alpha = 0.01f }.width(340.dp).liquidGlass(24.dp).padding(16.dp)) {
                 MainPage(vm, now, takeFocus = false, poll = false, onOpen = onOpen)
             }
         }
@@ -188,7 +187,7 @@ fun ControlCenter(
         ) {
             Column(
                 Modifier
-                    .width(300.dp)
+                    .width(340.dp)
                     .consumeTaps()
                     .liquidGlass(24.dp, seeThroughFilm = onShelf),
             ) {
@@ -285,7 +284,6 @@ private fun MainPage(
     val showsBrightness = remember { OutputDevice.showsBrightness() && !SystemProbe.hidesBrightness(context) }
     PollBrightness(vm, notches != null, poll)
     val first = remember { FocusRequester() }
-    val personalizeFocus = remember { FocusRequester() }
     val networkFocus = remember { FocusRequester() }
     val settingsFocus = remember { FocusRequester() }
     // The buttons share one row above a panel-wide slider, so focus searching up from it has three
@@ -293,6 +291,7 @@ private fun MainPage(
     // (75A7D). Remember that button and send Up back to it.
     var cameFrom by remember { mutableStateOf(first) }
     val memoryCleaner = remember(takeFocus) { VidaaMemoryCleaner.intent(context) }
+    val nativeModes = remember(takeFocus) { VidaaC5Panels.supportsModes(context) }
     val cleanerFocus = remember { FocusRequester() }
     var lastTop by remember { mutableStateOf(first) }
     val memoryPercent = vm.controlMemoryPercent
@@ -311,7 +310,7 @@ private fun MainPage(
         if (!takeFocus) return@LaunchedEffect
         withFrameNanos { }
         runCatching {
-            if (focus == ControlCenterFocus.Personalize) personalizeFocus.requestFocus()
+            if (focus == ControlCenterFocus.Personalize) settingsFocus.requestFocus()
             else first.requestFocus()
         }
     }
@@ -341,22 +340,19 @@ private fun MainPage(
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            RoundButton(
-                Glyph.Input, stringResource(R.string.cc_inputs),
-                focusRequester = first,
-                modifier = Modifier.focusProperties { if (memoryCleaner != null) down = cleanerFocus }.onFocusChanged { if (it.isFocused) { cameFrom = first; lastTop = first } },
-            ) {
-                // TCL lists no inputs to Android; its own input panel is the next best thing.
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ControlTile(Glyph.Input, stringResource(R.string.cc_inputs), first,
+                Modifier.weight(1.05f).focusProperties { if (memoryCleaner != null) down = cleanerFocus }
+                    .onFocusChanged { if (it.isFocused) { cameFrom = first; lastTop = first } }) {
                 vm.overlay = if (vm.sources.isEmpty() && SystemProbe.openInputPicker(context)) Overlay.None
                 else Overlay.ControlCenter(CcPage.Inputs)
             }
-            RoundButton(
+            ControlTile(
                 when (vm.network.kind) { NetKind.Ethernet -> Glyph.Ethernet; NetKind.Offline -> Glyph.Offline; else -> Glyph.Wifi },
-                stringResource(R.string.cc_network),
-                focusRequester = networkFocus,
-                modifier = Modifier.focusProperties { if (memoryCleaner != null) down = cleanerFocus }.onFocusChanged { if (it.isFocused) { cameFrom = networkFocus; lastTop = networkFocus } },
+                stringResource(R.string.cc_network), networkFocus,
+                Modifier.weight(1.05f).focusProperties { if (memoryCleaner != null) down = cleanerFocus }
+                    .onFocusChanged { if (it.isFocused) { cameFrom = networkFocus; lastTop = networkFocus } },
             ) {
                 vm.whenUnlocked {
                     val pages = SystemProbe.networkSettingsIntents(context, ethernet = vm.network.kind == NetKind.Ethernet)
@@ -364,42 +360,55 @@ private fun MainPage(
                     onOpen(pages.first())
                 }
             }
-            RoundButton(
-                Glyph.Gear, stringResource(R.string.cc_settings),
-                focusRequester = settingsFocus,
-                modifier = Modifier.focusProperties { if (memoryCleaner != null) down = cleanerFocus }.onFocusChanged { if (it.isFocused) { cameFrom = settingsFocus; lastTop = settingsFocus } },
-            ) {
-                vm.whenUnlocked {
-                    LaunchFallback.arm(SystemProbe.settingsFallbacks(context))
-                    onOpen(SystemProbe.settingsIntent(context))
-                }
+            ControlTile(Glyph.Gear, stringResource(R.string.cc_settings), settingsFocus,
+                Modifier.weight(0.82f).focusProperties { if (memoryCleaner != null) down = cleanerFocus }
+                    .onFocusChanged { if (it.isFocused) { cameFrom = settingsFocus; lastTop = settingsFocus } }) {
+                vm.overlay = Overlay.Wallpaper()
             }
         }
-
-        Spacer(Modifier.height(12.dp))
-        // Read-only gauges share the exact same size and spacing as the three shortcut buttons.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            StatusGauge(memoryPercent, stringResource(R.string.cc_memory_usage))
-            StatusGauge(cpuPercent, stringResource(R.string.cc_cpu_usage))
-            if (memoryCleaner != null) {
-                RoundButton(
-                    Glyph.Bolt, stringResource(R.string.cc_memory_clean_short),
-                    focusRequester = cleanerFocus,
-                    modifier = Modifier.focusProperties { up = lastTop }.onFocusChanged { if (it.isFocused) cameFrom = cleanerFocus },
-                ) { vm.whenUnlocked { VidaaMemoryCleaner.intent(context)?.let(onOpen) } }
-            } else {
-                Spacer(Modifier.width(64.dp))
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatusGauge(memoryPercent, stringResource(R.string.cc_memory_usage), Modifier.weight(1f))
+            StatusGauge(cpuPercent, stringResource(R.string.cc_cpu_usage), Modifier.weight(1f))
+        }
+        if (memoryCleaner != null) {
+            Spacer(Modifier.height(8.dp))
+            ControlTile(Glyph.Bolt, stringResource(R.string.cc_memory_clean_short), cleanerFocus,
+                Modifier.fillMaxWidth().focusProperties { up = lastTop }
+                    .onFocusChanged { if (it.isFocused) cameFrom = cleanerFocus }, horizontal = true) {
+                vm.whenUnlocked { VidaaMemoryCleaner.intent(context)?.let(onOpen) }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        // A box or stick has neither a panel nor, with its volume fixed, a sound level of its own (#1307).
+        Spacer(Modifier.height(8.dp))
         if (showsVolume) {
             VolumeRow(vm, cameFrom)
             Spacer(Modifier.height(6.dp))
         }
-        if (showsBrightness) BrightnessRow(vm, notches)
+        if (nativeModes) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ControlTile(Glyph.Switches, stringResource(R.string.cc_picture_mode), modifier = Modifier.weight(1f), horizontal = true) {
+                    vm.whenUnlocked {
+                        vm.overlay = Overlay.None
+                        VidaaC5Panels.openMode(context, VidaaC5Panels.Panel.Picture)
+                    }
+                }
+                ControlTile(Glyph.Speaker, stringResource(R.string.cc_sound_mode), modifier = Modifier.weight(1f), horizontal = true) {
+                    vm.whenUnlocked {
+                        vm.overlay = Overlay.None
+                        VidaaC5Panels.openMode(context, VidaaC5Panels.Panel.Sound)
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            ControlTile(Glyph.Sun, stringResource(R.string.cc_brightness_settings_short), modifier = Modifier.fillMaxWidth(), horizontal = true) {
+                vm.whenUnlocked {
+                    vm.overlay = Overlay.None
+                    SystemProbe.openPictureSettings(context)
+                }
+            }
+        } else if (showsBrightness) BrightnessRow(vm, notches)
 
-        Spacer(Modifier.height(6.dp))
+
         // A parent left Kids and Elders mode: one press back into it, no PIN.
         if (Restricted.enabled && Restricted.suspended) {
             MenuRow(
@@ -409,13 +418,6 @@ private fun MainPage(
             )
         }
 
-        // How Home looks (wallpaper, screensaver, focus style, hidden apps, weather) lives in one place.
-        MenuRow(
-            Glyph.Photo,
-            stringResource(R.string.cc_personalize),
-            focusRequester = personalizeFocus,
-            onClick = { vm.overlay = Overlay.Wallpaper() },
-        )
         // What the TV opens when switched on: easy to forget, and puzzling when it happens.
         vm.bootTargetLabel()?.let { name ->
             MenuRow(
@@ -648,45 +650,48 @@ private fun SetupPage(vm: HomeViewModel, takeFocus: Boolean, onOpen: (android.co
     }
 }
 
-/** Read-only system status. Use an em dash until a real sample is available. */
+/** Read-only data card; never takes remote focus. */
 @Composable
-private fun StatusGauge(percent: Int?, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
-        Box(Modifier.size(48.dp).clip(CircleShape).background(Palette.Fill), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(39.dp)) {
-                val stroke = Stroke(width = 1.7.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                drawCircle(Palette.SecondaryLabel.copy(alpha = 0.18f), style = stroke)
-                if (percent != null) drawArc(Palette.Label.copy(alpha = 0.83f), -90f, percent * 3.6f, false, style = stroke)
-            }
-            BasicText(percent?.let { "$it%" } ?: "\u2014", style = Type.Caption.copy(fontSize = 12.sp, color = Palette.Label, textAlign = TextAlign.Center))
-        }
-        Spacer(Modifier.height(6.dp))
-        BasicText(label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Type.Caption.copy(color = Palette.SecondaryLabel, textAlign = TextAlign.Center))
-    }
-}
-/** A round Control Center button: frosted at rest, white when focused. */
-@Composable
-private fun RoundButton(
-    glyph: Glyph,
-    label: String,
-    focusRequester: FocusRequester? = null,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Pressable(onClick = onClick, modifier = modifier, focusRequester = focusRequester, focusedScale = 1.1f) { state ->
-        val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.Fill, tween(140, easing = Motion.EaseOut), label = "round-bg")
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
-            Box(Modifier.size(48.dp).clip(CircleShape).drawBehind { drawRect(bg) }, contentAlignment = Alignment.Center) {
-                GlyphIcon(glyph, if (state.focused) Palette.OnFocus else Palette.Label, 20.dp)
-            }
-            Spacer(Modifier.height(6.dp))
-            BasicText(
-                label, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = Type.Caption.copy(color = if (state.focused) Palette.Label else Palette.SecondaryLabel, textAlign = TextAlign.Center),
-            )
+private fun StatusGauge(percent: Int?, label: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier.smoothBackground(Palette.Fill, 16.dp).height(78.dp).padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        BasicText(label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Type.Caption.copy(color = Palette.SecondaryLabel))
+        BasicText(percent?.let { "$it%" } ?: "\u2014", style = Type.Headline.copy(fontSize = 23.sp, color = Palette.Label))
+        Canvas(Modifier.fillMaxWidth().height(4.dp)) {
+            val r = CornerRadius(size.height / 2)
+            drawRoundRect(Color.White.copy(alpha = 0.13f), cornerRadius = r)
+            if (percent != null) drawRoundRect(Color.White.copy(alpha = 0.75f),
+                size = Size(size.width * percent.coerceIn(0, 100) / 100f, size.height), cornerRadius = r)
         }
     }
 }
+
+/** Focusable glass module: vertical shortcut or wide horizontal control. */
+@Composable
+private fun ControlTile(glyph: Glyph, label: String, focusRequester: FocusRequester? = null,
+    modifier: Modifier = Modifier, horizontal: Boolean = false, onClick: () -> Unit) {
+    Pressable(onClick = onClick, modifier = modifier, focusRequester = focusRequester, focusedScale = 1.035f) { state ->
+        val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.Fill, tween(140, easing = Motion.EaseOut), label = "tile-bg")
+        val fg = if (state.focused) Palette.OnFocus else Palette.Label
+        if (horizontal) {
+            Row(Modifier.fillMaxWidth().height(44.dp).smoothBackground({ bg }, 14.dp).padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                GlyphIcon(glyph, fg, 19.dp)
+                BasicText(label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = Type.Callout.copy(color = fg))
+            }
+        } else {
+            Column(Modifier.fillMaxWidth().height(68.dp).smoothBackground({ bg }, 16.dp).padding(vertical = 8.dp, horizontal = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)) {
+                GlyphIcon(glyph, fg, 23.dp)
+                BasicText(label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Type.Caption.copy(color = fg, textAlign = TextAlign.Center))
+            }
+        }
+    }
+}
+
 
 /**
  * A Control Center slider: focus it, then Left and Right change the level, OK does [onClick].

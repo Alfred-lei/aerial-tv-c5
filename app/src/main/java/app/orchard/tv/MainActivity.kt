@@ -90,6 +90,7 @@ import app.orchard.tv.system.HisiliconTpvSources
 import app.orchard.tv.wallpaper.AerialFormats
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.system.SystemScreensaver
+import app.orchard.tv.system.VidaaC5Ambience
 import app.orchard.tv.system.WhaleyBoot
 import app.orchard.tv.system.WhaleyCecSwitch
 import app.orchard.tv.system.Diagnostics
@@ -752,6 +753,10 @@ class MainActivity : ComponentActivity() {
         // firmware's own was pressed. Coocaa C10's hotkey popup sometimes took focus before the
         // key's lift reached Aerial, and the screensaver went on under it (issue #915, the
         // reporter's WindowManager log).
+        if (VidaaC5Ambience.isSupportedDevice()) {
+            if (hasFocus && vm.resumed) restartIdleTimer()
+            else idleHandler.removeCallbacks(showNativeAmbience)
+        }
         if (!hasFocus && vm.resumed && vm.screensaverVisible) {
             DiagLog.i("a window came over the screensaver; ending it")
             hideScreensaver()
@@ -776,6 +781,19 @@ class MainActivity : ComponentActivity() {
 
     private val idleHandler = Handler(Looper.getMainLooper())
     private val showScreensaver = Runnable { if (vm.resumed) startScreensaver(asked = false) }
+    private val showNativeAmbience = object : Runnable {
+        override fun run() {
+            if (!vm.resumed || !hasWindowFocus() || vm.screenOff || Wallpapers.screensaver != ScreensaverMode.System) return
+            val delay = VidaaC5Ambience.delayMs(this@MainActivity) ?: return
+            val remaining = delay - (SystemClock.uptimeMillis() - vm.lastInputAt)
+            if (remaining > 0) {
+                idleHandler.postDelayed(this, remaining)
+                return
+            }
+            // Launch only the vendor's exported Activity, with no writes to the firmware settings.
+            if (VidaaC5Ambience.open(this@MainActivity)) DiagLog.i("C5 native ambience launched after ${delay / 1000}s")
+        }
+    }
     /** Back on the top row, 150 ms after its lift. */
     private val startAsked = Runnable { if (vm.resumed) startScreensaver(asked = true) }
 
@@ -897,13 +915,16 @@ class MainActivity : ComponentActivity() {
     private fun restartIdleTimer() {
         vm.lastInputAt = SystemClock.uptimeMillis()
         idleHandler.removeCallbacks(showScreensaver)
+        idleHandler.removeCallbacks(showNativeAmbience)
         idleHandler.removeCallbacks(prepareScreensaver)
         // Not once paused: keys still reach Aerial between onPause and the opened app's window
         // taking focus (TCL MT5879: a press 18 ms after onPause, focus gone 400 ms later), and a
         // timer set then would start the screensaver over the app's video (issue #974).
         if (!vm.resumed) return
         val never = AerialSettings.screensaverMinutes == AerialSettings.NEVER
-        if (!never) {
+        if (Wallpapers.screensaver == ScreensaverMode.System && VidaaC5Ambience.isSupportedDevice()) {
+            if (hasWindowFocus()) VidaaC5Ambience.delayMs(this)?.let { idleHandler.postDelayed(showNativeAmbience, it) }
+        } else if (!never) {
             val idle = idleBeforeScreensaver()
             idleHandler.postDelayed(showScreensaver, idle)
             if (idle > SAVER_AHEAD_MS) idleHandler.postDelayed(prepareScreensaver, idle - SAVER_AHEAD_MS)
@@ -1259,6 +1280,7 @@ class MainActivity : ComponentActivity() {
             idleHandler.postDelayed(endHomeBounce, HOME_BOUNCE_MS)
         }
         idleHandler.removeCallbacks(showScreensaver)
+        idleHandler.removeCallbacks(showNativeAmbience)
         idleHandler.removeCallbacks(dreamCheck)
         idleHandler.removeCallbacks(releaseInput)
         // From Android 11 the dream is an activity: paused while waiting for it, it showed, and its
